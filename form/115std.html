@@ -4,31 +4,13 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#23364b;font-family:"Microsoft JhengHei",sans-serif;line-height:1.6}main{max-width:760px;margin:32px auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 5px 24px #173b5918}header{background:#174b78;color:white;text-align:center;padding:26px 16px}h1{margin:0;font-size:28px}header p{margin:4px 0}form{padding:28px}h2{font-size:19px;border-left:4px solid #2874a6;padding-left:10px;margin:0 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}label{display:block;font-weight:bold;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #bac9d8;border-radius:7px;background:white;font:inherit;color:inherit}input:focus,select:focus{outline:2px solid #478ac1}section+section{margin-top:28px;border-top:1px solid #dce4eb;padding-top:24px}.pref{display:flex;align-items:center;gap:12px;margin:12px 0}.num{background:#eaf1f8;color:#174b78;border-radius:8px;width:38px;height:38px;display:grid;place-items:center;font-weight:bold}.field{flex:1;min-width:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}button{flex:1;min-width:120px;border:1px solid #174b78;border-radius:7px;padding:12px;background:#174b78;color:white;font:inherit;cursor:pointer}button.secondary{background:white;color:#174b78}button:disabled{opacity:.45;cursor:default}small,.hint{color:#586d80}footer{text-align:center;padding:15px;background:#f5f8fb;color:#586d80;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6fa;padding:15px;border-radius:8px}#status{color:#176348}@media(max-width:600px){main{margin:10px}form{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:23px}}
 </style></head><body><main><header><h1>僑生班志願選填系統</h1><p>Overseas Student Preference Form</p></header><form id="form"><section><h2>01　學生基本資料</h2><div class="grid"><div class="full"><label for="school">學校 *</label><select id="school" name="school" required></select></div><div><label for="class">班級 *</label><input id="class" name="class" required></div><div><label for="studentId">學號 *</label><input id="studentId" name="studentId" required></div><div class="full"><label for="name">姓名 *</label><input id="name" name="name" required></div></div></section><section><h2>02　志願選填</h2><p class="hint">請依照就讀意願排序，各志願不得重複。</p><div id="preferences"></div></section><div class="actions"><button type="reset" class="secondary">清除重填</button><button type="submit">確認送出</button><button type="button" id="download" class="secondary" disabled>下載 JSON</button></div><p id="status" role="status"></p><pre id="result" hidden></pre></form><footer>僑生班志願選填系統｜資料將儲存至 Google Sheets，僅供志願分發作業使用</footer></main>
-<!-- JSON 設定清單：可自行新增或修改學校與志願，注意 JSON 逗號格式 -->
-
-<!-- "scriptUrl": "https://script.google.com/macros/s/1SVYMPHjFw4agYZCb6_pl98I9LWpLm9xIlcKRGuc9teJfcLygtQQg4BCV/exec"  -->
-<script type="application/json" id="config">
-{
-    "scriptUrl":"https://script.google.com/macros/s/AKfycbwJHiVpmTtls3uH9mnhCAhmm1kQVZcOXNMdbDq8mCaYpmB5lPw1naWZiP51FctT4QNA/exec",
-    "schools": [
-        "開南中學",
-        "莊敬高職",
-        "華德工家",
-        "啟英工商"
-    ],
-    "preferences": [
-        "欣興電子",
-        "矽格公司",
-        "瑞健公司",
-        "晶欣公司",
-        "景碩科技",
-        "惠國電子",
-        "群佳科技"
-    ]
-}
-</script>
 <script>
-const config = JSON.parse(document.getElementById('config').textContent);
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5lLk7Oe_vUnskncd9UeOkY8AEEBKJLzGzZCMhvXnFPeXaT_0PhWxQJ1jzZTFg0nn4/exec";
+
+const SCHOOL_URL = "https://raw.githubusercontent.com/derricktsai0904/JavaScript/master/form/115school";
+const COMPANY_URL = "https://raw.githubusercontent.com/derricktsai0904/JavaScript/master/form/115com";
+let config = {schools: [], preferences: []};
+let ready = false;
 const form = document.getElementById('form');
 const school = document.getElementById('school');
 const status = document.getElementById('status');
@@ -56,36 +38,56 @@ function updateOptions(){
     Array.from(select.options).forEach(option=>{option.disabled=option.value!=='' && used.includes(option.value);});
   });
 }
-function invalidate(){submitted=null;download.disabled=true;result.hidden=true;status.textContent='';}
+function invalidate(){submitted=null;download.disabled=true;result.hidden=true;if(ready)status.textContent='';}
 form.addEventListener('input',()=>{invalidate();updateOptions();});
 form.addEventListener('change',()=>{invalidate();updateOptions();});
 form.addEventListener('reset',()=>{invalidate();setTimeout(updateOptions,0);});
 form.addEventListener('submit', async event=>{
   event.preventDefault();
-  if(pending)return;
+  if(pending || !ready)return;
   const data=Object.fromEntries(new FormData(form));
   for(const key of Object.keys(data)) data[key]=data[key].trim();
   if(Object.values(data).some(value=>!value)){status.textContent='請完成所有必填欄位。';return;}
   if(new Set(selects.map(s=>s.value)).size!==5){status.textContent='志願不得重複。';return;}
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(config.scriptUrl)){status.textContent='請先設定 Apps Script 部署網址。';return;}
   pending=true;
   const controls=[...form.querySelectorAll('input,select,button')];
   controls.forEach(c=>c.disabled=true);
   status.textContent='正在儲存資料，請稍候…';
   submitted=null;result.hidden=true;
   try {
-    const response=await fetch(config.scriptUrl,{method:'POST',body:new URLSearchParams(data),redirect:'follow'});
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    const reply=await response.json();
+    const response = await fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams(data), redirect:'follow'});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const reply = await response.json();
     if(!reply.ok)throw new Error(reply.message || '儲存失敗');
     submitted=data;result.textContent=JSON.stringify(data,null,2);result.hidden=false;
     status.textContent=reply.message;
   } catch(error){
-    status.textContent='未能確認儲存結果：'+error.message+'。請確認部署權限及網址後重試。';
+    status.textContent='未能確認儲存結果：'+error.message+'。請確認試算表是否已有紀錄，再重試。';
   } finally {
     pending=false;controls.forEach(c=>c.disabled=false);download.disabled=!submitted;updateOptions();
   }
 });
+const submitButton = form.querySelector('button[type="submit"]');
+submitButton.disabled = true;
+status.textContent = '正在讀取 GitHub 學校及企業清單…';
+async function loadConfig() {
+  try {
+    const lists = await Promise.all([SCHOOL_URL, COMPANY_URL].map(async url => {
+      const response = await fetch(url, {cache:'no-store'});
+      if (!response.ok) throw new Error('HTTP '+response.status);
+      return [...new Set((await response.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+    }));
+    if (!lists[0].length || lists[1].length < 5) throw new Error('學校清單為空或企業不足五家');
+    config = {schools:lists[0], preferences:lists[1]};
+    fill(school, config.schools, '請選擇學校');
+    selects.forEach((select,i)=>fill(select,config.preferences,`請選擇第${numbers[i]}志願`));
+    ready=true; submitButton.disabled=false;
+    status.textContent='清單載入完成，請填寫資料。';
+  } catch(error) {
+    status.textContent='清單讀取失敗：'+error.message+'。請重新整理網頁再試。';
+  }
+}
+loadConfig();
 download.addEventListener('click',()=>{
   if(!submitted)return;
   const url=URL.createObjectURL(new Blob([JSON.stringify(submitted,null,2)],{type:'application/json;charset=utf-8'}));
