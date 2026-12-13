@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>招生報名暨意願統計表</title>
+    <style>
+      * {
+        box-sizing: border-box
+      }
+
+      body {
+        margin: 0;
+        background: #edf2f7;
+        font-family: 'Microsoft JhengHei', sans-serif;
+        color: #24364a
+      }
+
+      main {
+        max-width: 900px;
+        margin: 32px auto;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px #173b6015
+      }
+
+      header {
+        background: #173b60;
+        color: white;
+        padding: 28px 32px
+      }
+
+      header p {
+        margin: 0
+      }
+
+      h1 {
+        margin: 10px 0;
+        font-size: 28px
+      }
+
+      form {
+        padding: 28px 32px
+      }
+
+      h2 {
+        font-size: 18px;
+        color: #173b60;
+        border-left: 4px solid #397cb5;
+        padding-left: 12px;
+        margin: 24px 0 18px
+      }
+
+      .grid,
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px
+      }
+
+      input:not([type=radio]):not([type=checkbox]),
+      textarea {
+        width: 100%;
+        border: 1px solid #b9c9d8;
+        border-radius: 7px;
+        padding: 12px;
+        font: inherit
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: 2px solid #397cb5
+      }
+
+      .options label {
+        background: #f4f7fb;
+        border: 1px solid #dce5ee;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer
+      }
+
+      input[type=checkbox],
+      input[type=radio] {
+        accent-color: #173b60;
+        margin-right: 8px
+      }
+
+      .wide {
+        grid-column: 1/-1
+      }
+
+      small {
+        color: #526579
+      }
+
+      .required {
+        color: #b42318
+      }
+
+      .actions {
+        text-align: center;
+        margin-top: 24px
+      }
+
+      button {
+        font: inherit;
+        padding: 12px 28px;
+        border-radius: 8px;
+        border: 1px solid #173b60;
+        background: #173b60;
+        color: white;
+        cursor: pointer;
+        margin: 4px
+      }
+
+      button[type=reset] {
+        background: white;
+        color: #173b60
+      }
+
+      aside {
+        background: #fff7e6;
+        padding: 14px;
+        border-radius: 8px;
+        margin: 20px 0;
+        font-size: 14px
+      }
+
+      #status {
+        color: #173b60;
+        text-align: center;
+        white-space: pre-wrap
+      }
+
+      @media(max-width:600px) {
+        main {
+          margin: 0;
+          border-radius: 0
+        }
+
+        form,
+        header {
+          padding: 20px
+        }
+
+        .grid,
+        .options {
+          grid-template-columns: 1fr
+        }
+
+        h1 {
+          font-size: 23px
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>龍華科技大學　電子工程系</p>
+        <h1>招生報名暨意願統計表</h1>
+        <p>請填寫基本資料及入學意願</p>
+      </header>
+      <form id="admission"><small><span class="required">*</span> 為必填欄位</small>
+        <h2>01　學生基本資料</h2>
+        <div class="grid"><label class="field">畢業學校 *<input name="school" required placeholder="請輸入畢業學校"></label><label class="field">畢業科別 *<input name="department" required placeholder="例如：電子科"></label><label class="field">姓名 *<input name="name" required></label>
+          <div class="field">性別 *<div><label><input type="radio" name="gender" value="男" required>男</label><label><input type="radio" name="gender" value="女">女</label></div>
+          </div><label class="field">身分證字號 *<input name="idNumber" required maxlength="10" pattern="[A-Za-z][12][0-9]{8}" placeholder="A123456789" autocomplete="off"></label><label class="field">手機號碼 *<input name="phone" type="tel" required pattern="09[0-9]{8}" maxlength="10" placeholder="09XXXXXXXX"></label><label class="field wide">LINE ID<input name="lineId"></label>
+        </div>
+        <h2>02　入學管道及就讀意願</h2>
+        <p>入學管道（可複選）*</p>
+        <div class="options" id="channels"></div>
+        <p id="count" aria-live="polite">已選擇 0 項</p><label class="field" id="otherField" hidden style="display:none">其他入學管道<input name="otherChannel" disabled></label>
+        <p>報名就讀學制 *</p>
+        <div class="options" id="programs"></div>
+        <h2>03　其他資訊</h2><label class="field">備註<textarea name="remark" rows="4"></textarea></label>
+        <aside>個人資料僅供招生聯繫及意願統計。正式使用前請由管理者補充蒐集者、利用期間、對象、地區、方式及當事人權利等完整告知事項。<br><label><input type="checkbox" name="consent" required>我已閱讀個資告知事項並同意提供資料。</label></aside><div class="actions"><button type="reset">清除重填</button><button type="submit" disabled>送出表單</button></div>
+        <p id="status" role="status"></p>
+      </form>
+    </main>
+    <script type="application/json" id="optionData">
+      {
+        "sheetId": "1NEqiEHT8QqRw_1ec3lVJcBpeKDFTeaDuRTDJ3p4FBSY",
+        "execUrl":"https://script.google.com/a/macros/gm.lhu.edu.tw/s/AKfycbx1wKn5AZC6zKbdBtIYCQwLOJINbrtIYADzpIwvTntRcrxlq55aCK_ihase2fu7_ZDx/exec",
+        "channelUrl": "https://raw.githubusercontent.com/derricktsai0904/JavaScript/master/form/116way",
+        "studyPrograms": ["日間部", "進修部假日班"]
+      }
+    </script>
+    <script>
+      const config = JSON.parse(document.getElementById('optionData').textContent);
+      const form = document.getElementById('admission');
+
+      function render(id, items, type, name) {
+        const root = document.getElementById(id);
+        items.forEach((value, i) => {
+          const label = document.createElement('label'),
+            input = document.createElement('input');
+          input.type = type;
+          input.name = name;
+          input.value = value;
+          if (type === 'radio') input.required = true;
+          label.append(input, document.createTextNode(value));
+          root.append(label)
+        })
+      }
+      const status = document.getElementById('status');
+      const submit = form.querySelector('[type=submit]');
+      let pending = null;
+      async function loadChannels() {
+        submit.disabled = true;
+        status.textContent = '正在載入入學管道清單…';
+        try {
+          const res = await fetch(config.channelUrl + '?t=' + Date.now(), {cache:'no-store'});
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = (await res.text()).replace(/^\uFEFF/, '').trim();
+          let items;
+          if (/^[\[{]/.test(text)) {
+            const json = JSON.parse(text);
+            items = Array.isArray(json) ? json : json.admissionChannels;
+          } else {
+            items = text.split(/\r?\n/);
+          }
+          if (!Array.isArray(items) || items.some(x => typeof x !== 'string')) throw new Error('清單格式錯誤');
+          items = [...new Set(items.map(x => x.trim()).filter(Boolean))];
+          if (!items.length) throw new Error('清單為空');
+          document.getElementById('channels').replaceChildren();
+          render('channels', items, 'checkbox', 'admissionChannels');
+          update(); submit.disabled = false; status.textContent = '';
+        } catch(e) {
+          status.textContent = '入學管道載入失敗：' + e.message + '。請重新整理網頁。';
+        }
+      }
+      render('programs', config.studyPrograms, 'radio', 'studyProgram');
+
+      function update() {
+        const checked = [...form.querySelectorAll('[name=admissionChannels]:checked')];
+        document.getElementById('count').textContent = `已選擇 ${checked.length} 項`;
+        const other = checked.some(x => x.value === '其他');
+        document.getElementById('otherField').style.display = other ? 'flex' : 'none';
+        form.elements.otherChannel.disabled = !other;
+        form.elements.otherChannel.required = other;
+        if (!other) form.elements.otherChannel.value = '';
+        form.querySelector('[name=admissionChannels]')?.setCustomValidity(checked.length ? '' : '請至少選擇一項入學管道')
+      }
+      form.addEventListener('change', update);
+      form.addEventListener('reset', () => setTimeout(() => {
+        update();
+        document.getElementById('status').textContent = ''
+      }, 0));
+      update();
+      loadChannels();
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!/^[\w-]{20,}$/.test(config.sheetId) || !/^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(config.execUrl)) {status.textContent='請先設定 HTML 內的 sheetId 與 execUrl。';return;}
+        const fd = new FormData(form);
+        const data = Object.fromEntries(fd);
+        data.admissionChannels = fd.getAll('admissionChannels');
+        if (!data.admissionChannels.length) { status.textContent='請至少選擇一項入學管道'; return; }
+        data.idNumber = data.idNumber.toUpperCase();
+        data.consent = fd.has('consent');
+        data.sheetId = config.sheetId;
+        const signature=JSON.stringify(data);
+        if (!pending || pending.signature!==signature) pending={signature,id: Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')};
+        data.requestId=pending.id;
+        submit.disabled=true;
+        const reset=form.querySelector('[type=reset]'); reset.disabled=true;
+        status.style.color='#173b60';
+        status.textContent='正在儲存，請勿關閉網頁…';
+        try {
+          const res=await fetch(config.execUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data),redirect:'follow'});
+          if(!res.ok) throw new Error('HTTP '+res.status);
+          const responseText = await res.text();
+          let result;
+          try { result = JSON.parse(responseText); }
+          catch (e) { throw new Error('伺服器未回傳 JSON，請檢查 Apps Script 部署及存取權限'); }
+          if(result.ok!==true) throw new Error(result.message||'儲存失敗');
+          pending=null; form.reset();
+          setTimeout(()=>{status.style.color='green';status.textContent='儲存成功！已寫入分頁：'+result.sheet;},0);
+        } catch(err) {status.style.color='red';status.textContent='未能確認儲存結果：'+err.message+'。請確認試算表是否已有紀錄，再重試。';}
+        finally {submit.disabled=false;reset.disabled=false;}
+      });
+    </script>
+  </body>
+</html>
