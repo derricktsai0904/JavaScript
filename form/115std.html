@@ -4,9 +4,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#23364b;font-family:"Microsoft JhengHei",sans-serif;line-height:1.6}main{max-width:760px;margin:32px auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 5px 24px #173b5918}header{background:#174b78;color:white;text-align:center;padding:26px 16px}h1{margin:0;font-size:28px}header p{margin:4px 0}form{padding:28px}h2{font-size:19px;border-left:4px solid #2874a6;padding-left:10px;margin:0 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}label{display:block;font-weight:bold;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #bac9d8;border-radius:7px;background:white;font:inherit;color:inherit}input:focus,select:focus{outline:2px solid #478ac1}section+section{margin-top:28px;border-top:1px solid #dce4eb;padding-top:24px}.pref{display:flex;align-items:center;gap:12px;margin:12px 0}.num{background:#eaf1f8;color:#174b78;border-radius:8px;width:38px;height:38px;display:grid;place-items:center;font-weight:bold}.field{flex:1;min-width:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}button{flex:1;min-width:120px;border:1px solid #174b78;border-radius:7px;padding:12px;background:#174b78;color:white;font:inherit;cursor:pointer}button.secondary{background:white;color:#174b78}button:disabled{opacity:.45;cursor:default}small,.hint{color:#586d80}footer{text-align:center;padding:15px;background:#f5f8fb;color:#586d80;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6fa;padding:15px;border-radius:8px}#status{color:#176348}@media(max-width:600px){main{margin:10px}form{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:23px}}
 .gender{border:0;padding:0;margin:0;min-width:0}.gender legend{font-weight:bold;margin-bottom:5px}.gender label{display:inline-flex;align-items:center;gap:8px;margin-right:20px;padding:11px 0;margin-bottom:0}.gender input{width:auto;accent-color:#174b78}
-</style></head><body><main><header><h1>僑生班志願選填系統</h1><p>Overseas Student Preference Form</p></header><form id="form"><section><h2>01　學生基本資料</h2><div class="grid"><div class="full"><label for="school">學校 *</label><select id="school" name="school" required></select></div><div><label for="class">班級 *</label><input id="class" name="class" required></div><div><label for="studentId">學號 *</label><input id="studentId" name="studentId" required></div><div><label for="name">姓名 *</label><input id="name" name="name" required></div><fieldset class="gender"><legend>性別 *</legend><label><input type="radio" name="gender" value="男" required>男</label><label><input type="radio" name="gender" value="女" required>女</label></fieldset></div></section><section><h2>02　志願選填</h2><p class="hint">請依照就讀意願排序，各志願不得重複。</p><div id="preferences"></div></section><div class="actions"><button type="reset" class="secondary">清除重填</button><button type="submit">確認送出</button><button type="button" id="download" class="secondary" disabled>下載 JSON</button></div><p id="status" role="status"></p><pre id="result" hidden></pre></form><footer>僑生班志願選填系統｜資料將儲存至 Google Sheets，僅供志願分發作業使用</footer></main>
+</style></head><body><main><header><h1>僑生班志願選填系統</h1><p>Overseas Student Preference Form</p></header><form id="form"><section><h2>01　學生基本資料</h2><div class="grid"><div class="full"><label for="school">學校 *</label><select id="school" name="school" required></select></div><div><label for="class">班級 *</label><input id="class" name="class" required></div><div><label for="studentId">學號 *</label><input id="studentId" name="studentId" required></div><div><label for="name">姓名 *</label><input id="name" name="name" required></div><fieldset class="gender"><legend>性別 *</legend><label><input type="radio" name="gender" value="男" required>男</label><label><input type="radio" name="gender" value="女" required>女</label></fieldset></div></section><section><h2>02　志願選填</h2><p class="hint">請依照意願選填三個企業志願，各志願不得重複。</p><div id="preferences"></div></section><div class="actions"><button type="reset" class="secondary">清除重填</button><button type="submit">確認送出</button></div><p id="status" role="status"></p><pre id="result" hidden></pre></form><footer>僑生班志願選填系統｜資料將儲存至 Google Sheets，僅供志願分發作業使用</footer></main>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWeBan8pRJWJaCmffPKZS-R3K9C50dnuVzGkMBox_mlrQgMKFNWbOKwpnBU02Io-qo/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoneeHFDL6m3OmI0Rk1LIMfiz-0miy2atri6YcqLfYuzCrS-3w4y8Q_WajIvXe_wRu/exec";
 const SCHOOL_URL = "https://raw.githubusercontent.com/derricktsai0904/JavaScript/master/form/115school";
 const COMPANY_URL = "https://raw.githubusercontent.com/derricktsai0904/JavaScript/master/form/115com";
 let config = {schools: [], preferences: []};
@@ -23,7 +23,7 @@ function fill(select, items, placeholder) {
   [...new Set(items)].forEach(item => select.add(new Option(item, item)));
 }
 fill(school, config.schools, '請選擇學校');
-const numbers = ['一','二','三','四','五'];
+const numbers = ['一','二','三'];
 const selects = numbers.map((num,i)=>{
   const row = document.createElement('div'); row.className='pref';
   row.innerHTML = `<span class="num">${i+1}</span><div class="field"><label for="preference${i+1}">第${num}志願 *</label><select required id="preference${i+1}" name="preference${i+1}"></select></div>`;
@@ -49,7 +49,7 @@ form.addEventListener('submit', async event=>{
   for(const key of Object.keys(data)) data[key]=data[key].trim();
   if(!["男","女"].includes(data.gender)){status.textContent="請選擇性別。";return;}
   if(Object.values(data).some(value=>!value)){status.textContent='請完成所有必填欄位。';return;}
-  if(new Set(selects.map(s=>s.value)).size!==5){status.textContent='志願不得重複。';return;}
+  if(new Set(selects.map(s=>s.value)).size!==3){status.textContent='志願不得重複。';return;}
   pending=true;
   const controls=[...form.querySelectorAll('input,select,button')];
   controls.forEach(c=>c.disabled=true);
@@ -78,7 +78,7 @@ async function loadConfig() {
       if (!response.ok) throw new Error('HTTP '+response.status);
       return [...new Set((await response.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
     }));
-    if (!lists[0].length || lists[1].length < 5) throw new Error('學校清單為空或企業不足五家');
+    if (!lists[0].length || lists[1].length < 3) throw new Error('學校清單為空或企業不足三家');
     config = {schools:lists[0], preferences:lists[1]};
     fill(school, config.schools, '請選擇學校');
     selects.forEach((select,i)=>fill(select,config.preferences,`請選擇第${numbers[i]}志願`));
